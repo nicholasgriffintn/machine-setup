@@ -1,13 +1,11 @@
 """Render Excalidraw JSON to PNG using Playwright + headless Chromium.
 
 Usage:
-    cd .claude/skills/excalidraw-diagram/references
-    uv run python render_excalidraw.py <path-to-file.excalidraw> [--output path.png] [--scale 2] [--width 1920]
+    uv run --project <references-dir> python <references-dir>/render_excalidraw.py <path-to-file.excalidraw> [--output path.png] [--scale 2] [--width 1920]
 
 First-time setup:
-    cd .claude/skills/excalidraw-diagram/references
-    uv sync
-    uv run playwright install chromium
+    uv sync --project <references-dir>
+    uv run --project <references-dir> playwright install chromium
 """
 
 from __future__ import annotations
@@ -16,6 +14,8 @@ import argparse
 import json
 import sys
 from pathlib import Path
+
+REFERENCES_DIR = Path(__file__).resolve().parent
 
 
 def validate_excalidraw(data: dict) -> list[str]:
@@ -81,7 +81,7 @@ def render(
         from playwright.sync_api import sync_playwright
     except ImportError:
         print("ERROR: playwright not installed.", file=sys.stderr)
-        print("Run: cd .claude/skills/excalidraw-diagram/references && uv sync && uv run playwright install chromium", file=sys.stderr)
+        print(f'Run: uv sync --project "{REFERENCES_DIR}" && uv run --project "{REFERENCES_DIR}" playwright install chromium', file=sys.stderr)
         sys.exit(1)
 
     # Read and validate
@@ -115,7 +115,7 @@ def render(
         output_path = excalidraw_path.with_suffix(".png")
 
     # Template path (same directory as this script)
-    template_path = Path(__file__).parent / "render_template.html"
+    template_path = REFERENCES_DIR / "render_template.html"
     if not template_path.exists():
         print(f"ERROR: Template not found at {template_path}", file=sys.stderr)
         sys.exit(1)
@@ -128,7 +128,7 @@ def render(
         except Exception as e:
             if "Executable doesn't exist" in str(e) or "browserType.launch" in str(e):
                 print("ERROR: Chromium not installed for Playwright.", file=sys.stderr)
-                print("Run: cd .claude/skills/excalidraw-diagram/references && uv run playwright install chromium", file=sys.stderr)
+                print(f'Run: uv run --project "{REFERENCES_DIR}" playwright install chromium', file=sys.stderr)
                 sys.exit(1)
             raise
 

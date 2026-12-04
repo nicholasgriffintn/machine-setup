@@ -9,3 +9,4 @@ __pycache__
 .config/opencode/INSTRUCTIONS.md
 ai-tooling/claude-settings.local.json
 ai-tooling/skills/synced/
+/.software-factory/*.db*

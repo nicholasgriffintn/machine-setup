@@ -57,6 +57,7 @@ def strip_jsonc(text: str) -> str:
     out = []
     i, n = 0, len(text)
     in_string = False
+    last_token = None
     while i < n:
         ch = text[i]
         if in_string:
@@ -71,6 +72,7 @@ def strip_jsonc(text: str) -> str:
             continue
         if ch == '"':
             in_string = True
+            last_token = len(out)
             out.append(ch)
             i += 1
             continue
@@ -81,11 +83,18 @@ def strip_jsonc(text: str) -> str:
             continue
         if ch == '/' and i + 1 < n and text[i + 1] == '*':
             end = text.find('*/', i + 2)
-            i = n if end == -1 else end + 2
+            if end == -1:
+                raise json.JSONDecodeError('Unterminated block comment', text, i)
+            out.append(' ')
+            i = end + 2
             continue
+        if ch in '}]' and last_token is not None and out[last_token] == ',':
+            out[last_token] = ''
+        if not ch.isspace():
+            last_token = len(out)
         out.append(ch)
         i += 1
-    return re.sub(r',(\s*[}\]])', r'\1', ''.join(out))
+    return ''.join(out)
 
 
 def read_settings(path: Path) -> dict:
