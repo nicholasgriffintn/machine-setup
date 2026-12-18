@@ -1,6 +1,6 @@
 {
   "dependencies": {
     "@opencode-ai/plugin": "1.19.4",
-    "shescape": "3.0.2"
+    "shescape": "3.1.0"
   }
 }
